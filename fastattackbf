@@ -1,0 +1,46 @@
+-- LocalScript: put inside StarterPlayerScripts
+
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local humanoid = char:WaitForChild("Humanoid")
+
+-- config
+local dashKey = Enum.KeyCode.Q      -- dash key
+local comboKey = Enum.UserInputType.MouseButton1 -- left mouse click
+local dashCooldown = 0.4            -- fake dash cooldown
+
+local canDash = true
+local clickCount = 0
+
+-- Dash training
+local function dash()
+	if canDash then
+		canDash = false
+		humanoid:Move(Vector3.new(0,0,-1), true) -- fake backward dash
+		print("Dash!")
+		task.delay(dashCooldown, function()
+			canDash = true
+		end)
+	end
+end
+
+-- Combo training
+local function combo()
+	clickCount += 1
+	print("Hit " .. clickCount)
+	if clickCount % 3 == 0 then
+		dash()
+	end
+end
+
+-- Input listener
+UserInputService.InputBegan:Connect(function(input, gp)
+	if gp then return end
+	if input.KeyCode == dashKey then
+		dash()
+	elseif input.UserInputType == comboKey then
+		combo()
+	end
+end)
